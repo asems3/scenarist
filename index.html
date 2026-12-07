@@ -61,7 +61,7 @@ summary{cursor:pointer;font-size:13px;color:var(--muted)}
 <body>
 <header>
   <h1>Сценарист</h1>
-  <span class="tag">тема + жанр + длина &rarr; хук, раскадровка, реплики, съёмка, озвучка</span>
+  <span class="tag">тема + жанр + длина &rarr; хук, раскадровка, реплики, материалы, озвучка</span>
 </header>
 
 <main>
@@ -314,7 +314,7 @@ function render(md) {
 function friendly(e) {
   const m = String(e.message || e);
   if (/HTTP 401|HTTP 403|No auth|invalid.*key/i.test(m)) return 'Проблема с ключом или нулевой баланс. Проверь, что ключ скопирован целиком и выбран верный провайдер.\n\n' + m;
-  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Сеть или блокировка запроса. Проверь интернет и попробуй ещё раз.\n\n' + m;
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Сеть или блокировка запроса. Проверь интернет или нажми «Скопировать промпт + открыть DeepSeek».\n\n' + m;
   if (/HTTP 429/i.test(m)) return 'Лимит запросов. Подожди минуту или проверь баланс.\n\n' + m;
   return m;
 }
@@ -446,7 +446,7 @@ async function callAPI(userText, key) {
 }
 async function gen() {
   const key = localStorage.getItem('key_' + $('provider').value) || '';
-  if (!key) { showErr('Нет ключа API. Вставь ключ OpenRouter в блоке «Ключ API» слева или нажми «Скопировать промпт» и вставь в любой чат с ИИ.'); return; }
+  if (!key) { showErr('Нет ключа API. Нажми «Скопировать промпт + открыть DeepSeek» и вставь в чат — ключ не нужен. Или вставь свой ключ в блоке «Ключ API» слева.'); return; }
   if (!$('topic').value.trim()) { showErr('Напиши тему — одна фраза.'); $('topic').focus(); return; }
 
   const btn = $('btnGen');
@@ -457,7 +457,12 @@ async function gen() {
     render(md);
     saveHist({ t: Date.now(), topic: $('topic').value.trim(), genre: $('genre').value, dur: durVal(), md: md });
   } catch (e) {
-    showErr(friendly(e));
+    if (/Failed to fetch|NetworkError|Load failed/i.test(String(e.message || e))) {
+      const ok = await copyText(fullPrompt());
+      showErr('Провайдер недоступен из твоей сети (часто это блокировка OpenRouter). ' + (ok ? 'Промпт уже скопирован: нажми «Скопировать промпт + открыть DeepSeek» и вставь в чат через Ctrl+V и Enter.' : 'Нажми «Скопировать промпт + открыть DeepSeek» и вставь в чат через Ctrl+V и Enter.'));
+    } else {
+      showErr(friendly(e));
+    }
   } finally {
     btn.textContent = 'Сгенерировать';
   }
