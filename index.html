@@ -121,7 +121,7 @@ summary{cursor:pointer;font-size:13px;color:var(--muted)}
           <button id="btnKey">Сохранить</button>
           <button class="ghost" id="btnKeyDel">Удалить</button>
         </div>
-        <div class="hint">Ключ лежит только в этом браузере и уходит напрямую провайдеру. DeepSeek: platform.deepseek.com/api_keys (нужно пополнить баланс от $2). OpenRouter: openrouter.ai/keys.</div>
+        <div class="hint">Ключ лежит только в этом браузере и уходит напрямую провайдеру. DeepSeek: platform.deepseek.com/api_keys (нужно пополнить баланс от $2). OpenRouter из России часто заблокирован — тогда кнопка «Сгенерировать» сама скопирует промпт и откроет DeepSeek.</div>
         <div id="modelBox"><label for="model" style="margin-top:12px">Модель (бесплатные)</label>
         <select id="model"><option value="deepseek/deepseek-chat-v3-0324:free">deepseek-chat-v3-0324:free</option></select>
         <div class="hint">Бесплатные модели могут логировать запросы. Личные данные в тему не вписывай.</div></div>
@@ -459,7 +459,8 @@ async function gen() {
   } catch (e) {
     if (/Failed to fetch|NetworkError|Load failed/i.test(String(e.message || e))) {
       const ok = await copyText(fullPrompt());
-      showErr('Провайдер недоступен из твоей сети (часто это блокировка OpenRouter). ' + (ok ? 'Промпт уже скопирован: нажми «Скопировать промпт + открыть DeepSeek» и вставь в чат через Ctrl+V и Enter.' : 'Нажми «Скопировать промпт + открыть DeepSeek» и вставь в чат через Ctrl+V и Enter.'));
+      try { window.open('https://chat.deepseek.com/', '_blank'); } catch (err) {}
+      showErr('OpenRouter заблокирован в твоей сети, поэтому прямой запрос не прошёл. ' + (ok ? 'Промпт уже в буфере: в открывшемся чате DeepSeek нажми Ctrl+V и Enter.' : 'Промпт не скопировался. Нажми «Скопировать промпт + открыть DeepSeek» и вставь в чат через Ctrl+V и Enter.'));
     } else {
       showErr(friendly(e));
     }
