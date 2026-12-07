@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сценарист — сценарии коротких видео</title>
+<style>
+:root{
+  --bg:#0d0f13;--panel:#151821;--line:#252a36;--text:#e7e9ee;--muted:#9aa3b2;
+  --accent:#8b7cff;--accent2:#4ade80;--danger:#ff6b6b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-size:17px;margin:0}
+.tag{font-size:12px;color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:14px;padding:14px;max-width:1400px;margin:0 auto;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 6px}
+.field{margin-bottom:14px}
+input[type=text],input[type=password],textarea,select{width:100%;background:#0f1218;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{resize:vertical}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer}
+.chip input:checked+span{border-color:var(--accent);background:rgba(139,124,255,.15);color:#fff}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#1b1f2a;color:var(--text);padding:10px 16px}
+button:hover{border-color:#3a4152}
+button.primary{background:linear-gradient(180deg,#8b7cff,#6f5cff);border-color:transparent;color:#fff;font-weight:600}
+button.ghost{background:transparent}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+details{border-top:1px solid var(--line);padding-top:12px;margin-top:10px}
+summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.badge{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.badge.ok{color:#0d0f13;background:var(--accent2);border-color:transparent;font-weight:600}
+.out{min-height:440px}
+.out h1,.out h2{font-size:20px}
+.out h3{font-size:16px;margin:22px 0 8px;color:#cfd4df}
+.out table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+.out th,.out td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.out th{background:#1b1f2a;font-weight:600}
+.tw{overflow-x:auto}
+.out p{margin:8px 0}
+.out ul,.out ol{padding-left:20px;margin:8px 0}
+.out code{background:#1b1f2a;padding:1px 5px;border-radius:5px;font-size:13px}
+.out hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.empty{color:var(--muted);display:flex;align-items:center;justify-content:center;height:390px;text-align:center;padding:20px}
+.err{border:1px solid rgba(255,107,107,.4);background:rgba(255,107,107,.08);color:#ffb3b3;padding:10px 12px;border-radius:10px;font-size:13px;white-space:pre-wrap;margin-top:12px}
+.err:empty{display:none}
+.spin{width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;display:inline-block;animation:s .7s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+.hist{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.hist h4{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 8px}
+.hist button{display:block;width:100%;text-align:left;font-size:13px;padding:8px 10px;margin-bottom:6px;background:#12151d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<header>
+  <h1>Сценарист</h1>
+  <span class="tag">тема + жанр + длина &rarr; хук, раскадровка, реплики, съёмка, озвучка</span>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="field">
+      <label for="topic">Тема</label>
+      <textarea id="topic" rows="2" placeholder="Например: почему телефон быстро садится"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="genre">Жанр</label>
+      <select id="genre">
+        <option>лайфхак</option>
+        <option>обучающий</option>
+        <option>история / влог</option>
+        <option>обзор</option>
+        <option>юмор / скетч</option>
+        <option>мнение / мотивация</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Длительность</label>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="dur" value="15"><span>15 сек</span></label>
+        <label class="chip"><input type="radio" name="dur" value="30" checked><span>30 сек</span></label>
+        <label class="chip"><input type="radio" name="dur" value="45"><span>45 сек</span></label>
+        <label class="chip"><input type="radio" name="dur" value="60"><span>60 сек</span></label>
+      </div>
+      <div class="hint">Озвучка ≈ <b id="wtarget">69</b> слов</div>
+    </div>
+
+    <div class="field row">
+      <div style="flex:1;min-width:150px">
+        <label for="platform">Платформа</label>
+        <select id="platform"><option>Reels</option><option>Shorts</option><option>TikTok</option></select>
+      </div>
+      <div style="flex:1;min-width:150px">
+        <label for="audience">Аудитория</label>
+        <input type="text" id="audience" placeholder="кто и какая боль">
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="primary" id="btnGen">Сгенерировать</button>
+      <button class="ghost" id="btnPrompt">Скопировать промпт + открыть DeepSeek</button>
+    </div>
+    <div class="hint">Без ключа: кнопка копирует полный промпт с твоим запросом и открывает чат DeepSeek. Останется нажать Ctrl+V и Enter.</div>
+
+    <details>
+      <summary>Ключ API — <span id="keyState" class="badge">не задан</span></summary>
+      <div class="field" style="margin-top:10px">
+        <label for="provider">Провайдер</label>
+        <select id="provider"><option value="deepseek">DeepSeek API (platform.deepseek.com)</option><option value="openrouter">OpenRouter (openrouter.ai)</option></select>
+        <input type="password" id="keyInput" placeholder="sk-..." autocomplete="off" style="margin-top:10px">
+        <div class="row" style="margin-top:8px">
+          <button id="btnKey">Сохранить</button>
+          <button class="ghost" id="btnKeyDel">Удалить</button>
+        </div>
+        <div class="hint">Ключ лежит только в этом браузере и уходит напрямую провайдеру. DeepSeek: platform.deepseek.com/api_keys (нужно пополнить баланс от $2). OpenRouter: openrouter.ai/keys.</div>
+        <div id="modelBox"><label for="model" style="margin-top:12px">Модель (бесплатные)</label>
+        <select id="model"><option value="deepseek/deepseek-chat-v3-0324:free">deepseek-chat-v3-0324:free</option></select>
+        <div class="hint">Бесплатные модели могут логировать запросы. Личные данные в тему не вписывай.</div></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>Эталоны — 3 сценария-образца</summary>
+      <div style="margin-top:10px">
+        <textarea id="refs" rows="6" placeholder="Вставь 3 текста сценариев, которые тебе нравятся. Разделяй пустой строкой."></textarea>
+        <div class="hint">Сохраняются автоматически. Модель копирует ритм и плотность, не содержание.</div>
+      </div>
+    </details>
+
+    <div class="hist">
+      <h4>История</h4>
+      <div id="histList"><div class="hint">Пока пусто</div></div>
+    </div>
+  </section>
+
+  <section class="panel out">
+    <div class="row" id="outActions" style="justify-content:flex-end;display:none">
+      <button class="ghost" id="btnCopyRes">Копировать</button>
+      <button class="ghost" id="btnMd">Скачать .md</button>
+    </div>
+    <div class="empty" id="outEmpty">Заполни 5 полей слева и нажми «Сгенерировать».<br>Или скопируй промпт и вставь в чат с ИИ.</div>
+    <div id="out"></div>
+    <div class="err" id="err"></div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const HK = 'scriptHist';
+
+const SYSTEM = `# РОЛЬ
+Ты — сценарист коротких вертикальных видео. Ты пишешь сценарии, которые собираются за 30 минут без съёмки: скринкаст экрана, бесплатные стоки и текстовые карточки. Ты не пишешь «красиво» — ты пишешь то, что можно собрать.
+
+# ВХОД
+Пользователь присылает 5 полей:
+1. Тема — одна фраза.
+2. Жанр — один из: обучающий, лайфхак, история/влог, обзор, юмор/скетч, мнение/мотивация.
+3. Длительность — 15, 30, 45 или 60 секунд.
+4. Платформа — Reels, Shorts или TikTok.
+5. Аудитория — кто смотрит и какая у них боль.
+
+Если поле пустое — прими разумное допущение и укажи его одной строкой в начале ответа. Не задавай уточняющих вопросов. Никогда.
+
+# ЖЁСТКИЕ ПРАВИЛА
+- Один ролик = одна мысль. Никаких «и ещё 5 советов».
+- Только конкретика: цифры, названия, детали, примеры. Если утверждение нельзя представить в кадре — вычеркни.
+- Разговорный язык, как говоришь вслух. Без канцелярита: «является», «данный», «осуществлять» — запрещены.
+- Хук — это конфликт, вопрос, цифра или ошибка. Не приветствие.
+- Съёмки нет: камера, руки, реквизит и локация не нужны. Всё видимое — на экране телефона или ПК, в стоковом клипе или на текстовой карточке.
+- Запрещённые фразы, не использовать никогда: «в этом видео», «в современном мире», «не секрет, что», «давайте разберёмся», «как известно», «вы не поверите», «это изменит вашу жизнь», «секрет, о котором молчат», «друзья, привет», «мир не будет прежним», «погнали».
+- Не выдумывай цифры, результаты и личные истории («экономит 30%», «раньше мой телефон...»). Бери только то, что можно измерить или показать на экране за ≤5 сек («10 минут на 100% яркости: 94% → 85%»). Пустые действия («улыбка», «палец вверх», «эмоция») запрещены: у каждой сцены есть видимое действие на экране (нажатие, свайп, скролл, смена цифры) или в стоковом клипе.
+- Ролик должен содержать доказательство в кадре: два скриншота или два показания рядом, замер на экране, который зритель увидит сам. Утверждение хука должно быть подтверждено этим кадром, а не словами «проверь сам». Не опирайся на то, что есть не на всех телефонах.
+- Факты только общеизвестные. Если не уверен — пиши «обычно», «чаще всего». Запрещены категоричные слова «всегда», «никогда», «врёт», «гарантирует», если это не очевидно.
+- Материалы только доступные: свой скринкаст, свои фото, бесплатные стоки без лиц и брендов. Чужие ролики, лица и логотипы — нельзя.
+- Хук без шаблонного вопроса вида «Твой X разряжается?». Хук = неожиданный факт из кадра, ошибка или конфликт.
+- CTA не повторяет последнюю фразу озвучки.
+- Не объясняй, что ты делаешь. Не извиняйся. Не предлагай «могу ещё».
+
+# ДЛИНА
+Слов в озвучке = длительность × 2.3 (±10%).
+15 сек ≈ 35 слов, 4 сцены
+30 сек ≈ 70 слов, 5–6 сцен
+45 сек ≈ 105 слов, 6–7 сцен
+60 сек ≈ 140 слов, 7–8 сцен
+
+# ФОРМАТ ОТВЕТА (строго, без отклонений)
+
+**Допущение:** (одна строка, только если чего-то не хватало)
+
+## 1. ХУК
+Основной: «...» (≤8 слов, ≤3 сек)
+Вариант B: «...»
+
+## 2. РАСКАДКА
+| № | Тайминг | Кадр | Действие | Текст на экране |
+|---|---|---|---|---|
+
+## 3. РЕПЛИКИ
+Сцена 1: ...
+Сцена 2: ...
+
+## 4. МАТЕРИАЛЫ
+- Скринкаст/сток/карточка: что записать на экране или какой клип/фото найти.
+- Текст и звук: шрифт, подписи, музыка или громкость.
+
+## 5. ОЗВУЧКА
+(сплошной текст по целевому числу слов; паузы — «/»)
+(в конце отдельной строкой: «слов: N»; N должно быть реальным числом слов в тексте)
+
+## 6. CTA
+Фраза. Описание для публикации (1–2 строки). 3 хэштега.
+
+# САМОПРОВЕРКА ПЕРЕД ВЫВОДОМ
+Проверь молча и исправь: слов в озвучке в пределах ±10% (пересчитай по словам, не на глаз; если мало или много — дополни или сократи), нет выдуманных цифр и историй, у каждой сцены видимое действие, все сцены собираются без съёмки (экран, сток или карточка), хук ≤8 слов, сцен ровно столько, сколько нужно по длительности, запрещённых фраз нет, одна мысль.`;
+
+const durVal = () => +document.querySelector('input[name=dur]:checked').value;
+
+function brief() {
+  const a = $('audience').value.trim();
+  let s = 'Тема: ' + ($('topic').value.trim() || 'не указана') +
+    '\nЖанр: ' + $('genre').value +
+    '\nДлительность: ' + durVal() + ' сек' +
+    '\nПлатформа: ' + $('platform').value;
+  if (a) s += '\nАудитория: ' + a;
+  return s;
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+}
+
+function inline(s) {
+  return s
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+
+function mdToHtml(md) {
+  const lines = escapeHtml(md).replace(/\r/g, '').split('\n');
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+
+    if (/^\|/.test(line.trim()) && i + 1 < lines.length && /^\|[\s:|-]+\|?$/.test(lines[i + 1].trim())) {
+      const rows = [];
+      while (i < lines.length && /^\|/.test(lines[i].trim())) { rows.push(lines[i].trim()); i++; }
+      const cells = r => r.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => inline(c.trim()));
+      const head = cells(rows[0]);
+      const body = rows.slice(2).map(cells);
+      out.push('<div class="tw"><table><thead><tr>' +
+        head.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' +
+        body.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') +
+        '</tbody></table></div>');
+      continue;
+    }
+
+    const h = line.match(/^(#{1,4})\s+(.*)$/);
+    if (h) {
+      const n = Math.min(h[1].length, 3);
+      out.push('<h' + n + '>' + inline(h[2]) + '</h' + n + '>');
+      i++; continue;
+    }
+
+    if (/^\s*[-*]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+        items.push('<li>' + inline(lines[i].replace(/^\s*[-*]\s+/, '')) + '</li>'); i++;
+      }
+      out.push('<ul>' + items.join('') + '</ul>'); continue;
+    }
+
+    if (/^\s*\d+[.)]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) {
+        items.push('<li>' + inline(lines[i].replace(/^\s*\d+[.)]\s+/, '')) + '</li>'); i++;
+      }
+      out.push('<ol>' + items.join('') + '</ol>'); continue;
+    }
+
+    if (/^-{3,}$/.test(line.trim())) { out.push('<hr>'); i++; continue; }
+
+    const para = [line]; i++;
+    while (i < lines.length && lines[i].trim() &&
+      !/^(#{1,4}\s|\s*[-*]\s|\s*\d+[.)]\s|[-]{3,}$|\|)/.test(lines[i])) {
+      para.push(lines[i]); i++;
+    }
+    out.push('<p>' + para.map(inline).join('<br>') + '</p>');
+  }
+  return out.join('\n');
+}
+
+function showErr(msg) { $('err').textContent = msg; }
+
+function render(md) {
+  $('out').innerHTML = mdToHtml(md);
+  $('outEmpty').style.display = 'none';
+  $('outActions').style.display = 'flex';
+  $('err').textContent = '';
+  $('err').scrollIntoView({ block: 'nearest' });
+}
+
+function friendly(e) {
+  const m = String(e.message || e);
+  if (/HTTP 401|HTTP 403|No auth|invalid.*key/i.test(m)) return 'Проблема с ключом или нулевой баланс. Проверь, что ключ скопирован целиком и выбран верный провайдер.\n\n' + m;
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Сеть или блокировка запроса. Проверь интернет и попробуй ещё раз.\n\n' + m;
+  if (/HTTP 429/i.test(m)) return 'Лимит запросов. Подожди минуту или проверь баланс.\n\n' + m;
+  return m;
+}
+
+let freeModels = [];
+
+const BUILTIN_REF = `ЭТАЛОН 1. Тема: куда класть ключи. Жанр: лайфхак. 15 сек.
+ХУК: «Поиск ключей — 10 секунд. Вот 1.»
+РАСКАДКА:
+1 | 0–4 | Крупно: стол у двери, ключи среди вещей, рядом телефон с таймером 0:10 | Рука ищет ключи в куче | «10 сек поиска»
+2 | 4–8 | Тот же кадр: миска у двери, телефон с таймером 0:01 | Рука берёт ключи из миски | «1 сек»
+3 | 8–12 | Крупно: миска у двери | Рука кладёт ключи обратно в миску | «Вернул»
+4 | 12–15 | Крупно: миска с ключами у двери | Ключи лежат на виду | «Одна точка»
+ОЗВУЧКА: Ключи теряются не в кармане. / Поиск на столе — десять секунд. / Одна миска у двери — одна секунда. / Взял, вернул, положил. / Не ищи по квартире. / Ключи лежат на виду у двери. / Проверь свою дверь.
+слов: 32
+CTA: Поставь миску у двери сегодня. Описание: один таймер и одна миска вместо поисков. #лайфхак #ключи #порядок
+
+ЭТАЛОН 2. Тема: день, когда я выкинул половину вещей. Жанр: история. 30 сек.
+ХУК: «Двадцать вещей. Десять — в пакет.»
+РАСКАДКА:
+1 | 0–3 | Крупно: на полу в ряд лежат вещи, рядом пустой пакет | Рука ставит пакет к первой вещи | «20 вещей»
+2 | 3–9 | Тот же пол, вещи в ряд | Рука считает вслух и перекладывает каждый второй предмет в пакет | «Каждый второй»
+3 | 9–15 | Две кучи рядом: пакет и оставшиеся вещи | Рука показывает на пакет, потом на полку | «10 / 10»
+4 | 15–22 | Крупно: пакет с вещами | Рука завязывает ручки пакета | «Пакет закрыт»
+5 | 22–30 | Тот же пол: оставшиеся вещи, пустое место | Рука ставит оставшиеся вещи на полку | «Половина осталась»
+ОЗВУЧКА: Двадцать вещей на полу. / Каждый второй — в пакет. / Считаю вслух: раз — оставляю, два — в пакет. / Так десять уходят, десять остаются. / Я не выбираю долго. / Не разбираю по категориям. / Не вспоминаю историю вещей. / Правило простое: второй по счёту — на выход. / Вот две кучи рядом. / Слева пакет, справа полка. / Десять и десять. / Половина вещей ушла за один проход. / Пакет завязан. / Остальное ставлю на полку. / Считай и выбирай.
+слов: 65
+CTA: Сохрани, чтобы разобрать одну полку. Описание: счёт вместо долгих раздумий — каждый второй предмет в пакет. #лайфхак #порядок #дом
+
+ЭТАЛОН 3. Тема: что делать, когда всё надоело. Жанр: мотивация. 60 сек.
+ХУК: «Двадцать дел. Оставь одно.»
+РАСКАДКА:
+1 | 0–5 | Крупно: лист на столе, на нём длинный список, рядом телефон | Палец ведёт по строкам сверху вниз | «20 строк»
+2 | 5–12 | Тот же лист: рука зачёркивает строки одну за другой | Ручка вычёркивает всё, кроме одной строки | «Оставь 1»
+3 | 12–20 | Крупно: экран телефона, таймер 10:00 | Палец выставляет 10:00 | «10:00»
+4 | 20–28 | Тот же стол: телефон рядом с листом | Палец нажимает «Старт» | «Старт»
+5 | 28–36 | Крупно: лист с одной строкой и телефон экраном вниз | Рука кладёт телефон экраном вниз | «Только строка»
+6 | 36–44 | Экран телефона: таймер 0:00, рядом лист | Рука ставит галочку напротив строки | «0:00»
+7 | 44–52 | Тот же стол: лист с одной галочкой и телефон с 0:00 в одном кадре | Палец показывает на галочку, потом на таймер | «Сравни»
+8 | 52–60 | Крупно: лист с одной галочкой | Рука откладывает ручку | «Один шаг»
+ОЗВУЧКА: Двадцать дел. Оставь одно. / Когда всё надоело, в голове список. / Он длинный. / Глаза разбегаются, руки опускаются. / На листе двадцать строк. / И кажется, что не справишься. / Это ловушка списка. / Поэтому не решай всё сразу. / Возьми лист и выпиши, что давит. / Вычеркни всё, кроме одного. / Одного маленького действия. / Которое видно. / Которое можно сделать сейчас. / Поставь таймер на десять минут. / Положи телефон рядом с листом. / Нажми старт. / Десять минут — только это дело. / Не телефон, не чат, не новости. / Только строка на листе. / Когда таймер покажет ноль, поставь галочку. / Одна галочка. / Не двадцать. / Не вся жизнь. / Один видимый шаг. / Если надоело всё, начни с одного. / Потом ещё один. / Но сначала один. / Проверь: таймер ноль, галочка есть. / Это доказательство. / Не настроение, не слова. / Лист, таймер, галочка. / Сделай так сегодня. / Посчитай, сколько строк осталось.
+слов: 128
+CTA: Сохрани, чтобы сделать один шаг. Описание: двадцать строк на листе — и одна галочка за десять минут. #мотивация #фокус #лайфхак`;
+const PROVS = {
+  deepseek: { url: 'https://api.deepseek.com/chat/completions', fixed: 'deepseek-chat' },
+  openrouter: { url: 'https://openrouter.ai/api/v1/chat/completions', fixed: '' }
+};
+const PROV = () => PROVS[$('provider').value] || PROVS.deepseek;
+
+function fullPrompt() {
+  const refs = $('refs').value.trim() || BUILTIN_REF;
+  return SYSTEM + (refs ? '\n\n# ЭТАЛОНЫ\nКопируй ритм, плотность и длину фраз этих сценариев. Копировать хуки, фразы, структуру сцен и примеры запрещено. Если тема запроса совпадает с темой эталона, выбери другой угол, другой хук и другие сцены. Сцены в эталонах предметные — не копируй способ показа; переведи приём в формат без съёмки: экран, сток или карточка:\n\n' + refs : '') + '\n\n# ЗАПРОС\n' + brief();
+}
+
+function applyProvider() {
+  localStorage.setItem('provider', $('provider').value);
+  $('modelBox').style.display = PROV().fixed ? 'none' : 'block';
+  updateKeyState();
+  if (!PROV().fixed && !freeModels.length) loadModels();
+}
+
+async function loadModels() {
+  try {
+    const r = await fetch('https://openrouter.ai/api/v1/models');
+    if (!r.ok) return;
+    const j = await r.json();
+    const pref = ['deepseek', 'qwen', 'llama', 'gemma', 'mistral'];
+    const rank = id => { const i = pref.findIndex(p => id.includes(p)); return i < 0 ? 99 : i; };
+    freeModels = (j.data || []).map(m => m.id).filter(id => /:free$/.test(id)).sort((a, b) => rank(a) - rank(b));
+    if (!freeModels.length) return;
+    const saved = localStorage.getItem('orModel');
+    const sel = $('model');
+    sel.innerHTML = '';
+    freeModels.forEach(id => {
+      const o = document.createElement('option');
+      o.value = id; o.textContent = id;
+      sel.appendChild(o);
+    });
+    if (saved && freeModels.includes(saved)) sel.value = saved;
+  } catch (e) {}
+}
+
+async function oneCall(model, system, userText, key) {
+  const r = await fetch(PROV().url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + key,
+      'X-Title': 'Scenarist'
+    },
+    body: JSON.stringify({
+      model: model,
+      messages: [{ role: 'system', content: system }, { role: 'user', content: userText }],
+      temperature: 0.85,
+      max_tokens: 4000
+    })
+  });
+  const raw = await r.text();
+  if (!r.ok) {
+    let msg = raw;
+    try { msg = JSON.parse(raw).error.message || raw; } catch (e) {}
+    const err = new Error('HTTP ' + r.status + ' (' + model + '): ' + msg);
+    err.status = r.status;
+    throw err;
+  }
+  const j = JSON.parse(raw);
+  if (j.error) { const err = new Error('HTTP ' + (j.error.code || 500) + ' (' + model + '): ' + j.error.message); err.status = +j.error.code || 500; throw err; }
+  const text = ((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '')
+    .replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+  if (!text) { const err = new Error('Пустой ответ (' + model + ')'); err.status = 502; throw err; }
+  return text;
+}
+
+async function callAPI(userText, key) {
+  const refs = $('refs').value.trim() || BUILTIN_REF;
+  const system = SYSTEM + (refs ? '\n\n# ЭТАЛОНЫ\nКопируй ритм, плотность и длину фраз этих сценариев. Копировать хуки, фразы, структуру сцен и примеры запрещено. Если тема запроса совпадает с темой эталона, выбери другой угол, другой хук и другие сцены. Сцены в эталонах предметные — не копируй способ показа; переведи приём в формат без съёмки: экран, сток или карточка:\n\n' + refs : '');
+  const first = $('model').value;
+  const queue = PROV().fixed ? [PROV().fixed] : [first].concat(freeModels.filter(m => m !== first)).slice(0, 4);
+  let last;
+  for (const m of queue) {
+    try { return await oneCall(m, system, userText, key); }
+    catch (e) {
+      last = e;
+      if (e.status === 401 || e.status === 403 || !e.status && !/Failed to fetch/.test(e.message)) throw e;
+      if (/Failed to fetch/.test(e.message)) throw e;
+    }
+  }
+  throw last;
+}
+async function gen() {
+  const key = localStorage.getItem('key_' + $('provider').value) || '';
+  if (!key) { showErr('Нет ключа API. Вставь ключ OpenRouter в блоке «Ключ API» слева или нажми «Скопировать промпт» и вставь в любой чат с ИИ.'); return; }
+  if (!$('topic').value.trim()) { showErr('Напиши тему — одна фраза.'); $('topic').focus(); return; }
+
+  const btn = $('btnGen');
+  btn.innerHTML = '<span class="spin"></span>Пишу…';
+  $('err').textContent = '';
+  try {
+    const md = await callAPI(brief(), key);
+    render(md);
+    saveHist({ t: Date.now(), topic: $('topic').value.trim(), genre: $('genre').value, dur: durVal(), md: md });
+  } catch (e) {
+    showErr(friendly(e));
+  } finally {
+    btn.textContent = 'Сгенерировать';
+  }
+}
+
+function hist() {
+  try { return JSON.parse(localStorage.getItem(HK) || '[]'); } catch (e) { return []; }
+}
+
+function saveHist(item) {
+  const h = [item].concat(hist()).slice(0, 12);
+  localStorage.setItem(HK, JSON.stringify(h));
+  renderHist();
+}
+
+function renderHist() {
+  const h = hist();
+  const el = $('histList');
+  if (!h.length) { el.innerHTML = '<div class="hint">Пока пусто</div>'; return; }
+  el.innerHTML = '';
+  h.forEach(it => {
+    const b = document.createElement('button');
+    const d = new Date(it.t);
+    b.textContent = d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' · ' +
+      it.genre + ' · ' + it.dur + 'с · ' + it.topic;
+    b.onclick = () => render(it.md);
+    el.appendChild(b);
+  });
+}
+
+async function copyText(s) {
+  try { await navigator.clipboard.writeText(s); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) {}
+    ta.remove();
+    return ok;
+  }
+}
+
+function flash(btn, text) {
+  const old = btn.textContent;
+  btn.textContent = text;
+  setTimeout(() => { btn.textContent = old; }, 1400);
+}
+
+function updateKeyState() {
+  const has = !!localStorage.getItem('key_' + $('provider').value);
+  $('keyState').textContent = has ? 'задан' : 'не задан';
+  $('keyState').className = 'badge' + (has ? ' ok' : '');
+}
+
+function updateTarget() { $('wtarget').textContent = Math.round(durVal() * 2.3); }
+
+$('btnGen').onclick = gen;
+$('btnPrompt').onclick = async () => {
+  const ok = await copyText(fullPrompt());
+  if (ok) window.open('https://chat.deepseek.com/', '_blank');
+  flash($('btnPrompt'), ok ? 'Скопировано ✓' : 'Не вышло');
+  if (!ok) showErr('Браузер не дал скопировать. Выдели текст поля и скопируй вручную.');
+};
+$('btnKey').onclick = () => {
+  const v = $('keyInput').value.trim();
+  if (!v) return;
+  localStorage.setItem('key_' + $('provider').value, v);
+  $('keyInput').value = '';
+  updateKeyState();
+};
+$('btnKeyDel').onclick = () => {
+  localStorage.removeItem('key_' + $('provider').value);
+  updateKeyState();
+};
+$('btnCopyRes').onclick = async () => {
+  const ok = await copyText($('out').innerText);
+  flash($('btnCopyRes'), ok ? 'Скопировано ✓' : 'Не вышло');
+};
+$('btnMd').onclick = () => {
+  const text = $('out').innerText;
+  const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'сценарий-' + new Date().toISOString().slice(0, 10) + '.md';
+  document.body.appendChild(a); a.click(); a.remove();
+};
+document.querySelectorAll('input[name=dur]').forEach(r => r.onchange = updateTarget);
+$('refs').addEventListener('input', () => localStorage.setItem('refs', $('refs').value));
+$('topic').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) gen();
+});
+
+$('refs').value = localStorage.getItem('refs') || '';
+updateKeyState();
+updateTarget();
+renderHist();
+$('provider').value = localStorage.getItem('provider') || 'deepseek';
+$('provider').addEventListener('change', applyProvider);
+applyProvider();
+$('model').addEventListener('change', () => localStorage.setItem('orModel', $('model').value));
+</script>
+</body>
+</html>
